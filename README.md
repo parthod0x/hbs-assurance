@@ -30,12 +30,14 @@ that suite.
 |-----------|-------|-------|
 | **M3 — Verify/parse fuzz harnesses** | XMSS, SLH-DSA, LMS/LM-OTS parse+verify never panic on attacker bytes | **working** (`fuzz/`) |
 | **M1 — Conformance round-trips** | keygen → sign → verify accept/reject invariants per scheme & parameter set | **working** (`conformance/roundtrip_test.go`) |
-| **M1 — KAT (official vectors)** | 16 official **NIST ACVP FIPS 205** SLH-DSA sigVer vectors (valid + invalid) checked against the library | **working** (`conformance/kat_test.go`, `conformance/vectors/`) |
+| **M1 — SLH-DSA KAT** | 16 official **NIST ACVP FIPS 205** SLH-DSA sigVer vectors (valid + invalid) checked against the library | **working** (`conformance/kat_test.go`, `conformance/vectors/`) |
+| **M1 — LMS KAT** | **RFC 8554** LMS vector (valid + tampered) checked against the library | **working** (`conformance/lms_kat_test.go`, `conformance/vectors/`) |
 | **M2 / M4 — Forgery resistance** | single-bit signature mutation must never verify (malleability / verify-correctness) | **working** (`conformance/forgery_test.go`) |
-| M1+ — More official vectors | RFC 8391 (XMSS) and RFC 8554 (LMS) known-answer tests | planned |
+| **M5 — Determinism** | XMSS keygen+sign byte-identical for the same seeds & message, and verifies | **working** (`conformance/determinism_test.go`) |
+| M1+ — More official vectors | RFC 8391 (XMSS) known-answer tests (go-xmssmt ships none; needs external sourcing) | planned |
 | M2+ — Cross-library differential | key/sign/verify byte-agreement across liboqs, CIRCL and the references | planned (`differential/`) |
 | M4+ — State-safety | one-time-key index-reuse & crash-recovery regressions | planned |
-| M5 — Determinism checks | verification bit-identical across GCC/Clang, -O0..-O3, -march=native | planned |
+| M5+ — Cross-compiler determinism | verification bit-identical across GCC/Clang, -O0..-O3, -march=native (needs C) | planned |
 
 Libraries currently exercised: [`bwesterb/go-xmssmt`](https://github.com/bwesterb/go-xmssmt)
 (XMSS), [`cloudflare/circl`](https://github.com/cloudflare/circl) `sign/slhdsa`
@@ -69,6 +71,11 @@ class previously fixed upstream in `go-xmssmt` #9 and `lms-go` #18.
 `conformance/vectors/slhdsa_acvp_verify.json` is a subset of the official
 **NIST ACVP FIPS 205** SLH-DSA `sigVer` vectors (U.S. Government public-domain
 test data), carrying each vector's official expected pass/fail result.
+
+`conformance/vectors/lms_kat.json` is an **LMS** (`LMS_SHA256_M32_H5` /
+`LMOTS_SHA256_N32_W8`) known-answer vector using the RFC 8554 test message,
+extracted from the `lms-go` test sources and re-verified, plus a tampered
+negative.
 
 ## Provenance
 
