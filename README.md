@@ -30,8 +30,9 @@ that suite.
 |-----------|-------|-------|
 | **M3 — Verify/parse fuzz harnesses** | XMSS, SLH-DSA, LMS/LM-OTS parse+verify never panic on attacker bytes | **working** (`fuzz/`) |
 | **M1 — Conformance round-trips** | keygen → sign → verify accept/reject invariants per scheme & parameter set | **working** (`conformance/roundtrip_test.go`) |
+| **M1 — KAT (official vectors)** | 16 official **NIST ACVP FIPS 205** SLH-DSA sigVer vectors (valid + invalid) checked against the library | **working** (`conformance/kat_test.go`, `conformance/vectors/`) |
 | **M2 / M4 — Forgery resistance** | single-bit signature mutation must never verify (malleability / verify-correctness) | **working** (`conformance/forgery_test.go`) |
-| M1+ — Full KAT corpus | RFC 8391 / RFC 8554 / FIPS 205 official vectors, versioned & self-checked | planned |
+| M1+ — More official vectors | RFC 8391 (XMSS) and RFC 8554 (LMS) known-answer tests | planned |
 | M2+ — Cross-library differential | key/sign/verify byte-agreement across liboqs, CIRCL and the references | planned (`differential/`) |
 | M4+ — State-safety | one-time-key index-reuse & crash-recovery regressions | planned |
 | M5 — Determinism checks | verification bit-identical across GCC/Clang, -O0..-O3, -march=native | planned |
@@ -62,6 +63,12 @@ message as fully attacker-controlled bytes, returning a value or a typed error
 for **any** input and **never** panicking. An index-out-of-range or
 slice-bounds panic on a malformed signature is a denial of service — the exact
 class previously fixed upstream in `go-xmssmt` #9 and `lms-go` #18.
+
+## Test vectors
+
+`conformance/vectors/slhdsa_acvp_verify.json` is a subset of the official
+**NIST ACVP FIPS 205** SLH-DSA `sigVer` vectors (U.S. Government public-domain
+test data), carrying each vector's official expected pass/fail result.
 
 ## Provenance
 
