@@ -1,0 +1,76 @@
+# HBS-Assurance
+
+An open conformance, differential, determinism and fuzz test suite for
+**hash-based signatures** — the stateful schemes **XMSS / XMSS^MT** (RFC 8391)
+and **LMS / HSS** (RFC 8554, NIST SP 800-208), plus the stateless **SLH-DSA /
+SPHINCS+** (FIPS 205).
+
+Hash-based signatures are the conservative post-quantum choice for signatures
+that must stay valid for decades — firmware and secure boot, software-update
+chains, long-lived certificates, and bridge/consensus attestations. Their
+security rests on a hash function alone. But the implementations are far less
+tested than the lattice schemes, and they fail in characteristic, dangerous
+ways:
+
+- **Parse/verify denial of service** — out-of-bounds reads and panics on an
+  attacker-controlled public key or signature.
+- **One-time-key index reuse** — catastrophic for the stateful schemes
+  (signature forgery).
+- **Cross-implementation divergence** — byte-level disagreement breaks
+  interoperability, and forks a chain in consensus settings.
+- **Non-deterministic verification** — across compilers, optimisation levels
+  and architectures.
+
+No open, reusable suite covers these failure modes across libraries. This is
+that suite.
+
+## Status
+
+| Milestone | Scope | State |
+|-----------|-------|-------|
+| **M3 — Verify/parse fuzz harnesses** | XMSS, SLH-DSA, LMS/LM-OTS parse+verify never panic on attacker bytes | **working** (`fuzz/`) |
+| **M1 — Conformance round-trips** | keygen → sign → verify accept/reject invariants per scheme & parameter set | **working** (`conformance/roundtrip_test.go`) |
+| **M2 / M4 — Forgery resistance** | single-bit signature mutation must never verify (malleability / verify-correctness) | **working** (`conformance/forgery_test.go`) |
+| M1+ — Full KAT corpus | RFC 8391 / RFC 8554 / FIPS 205 official vectors, versioned & self-checked | planned |
+| M2+ — Cross-library differential | key/sign/verify byte-agreement across liboqs, CIRCL and the references | planned (`differential/`) |
+| M4+ — State-safety | one-time-key index-reuse & crash-recovery regressions | planned |
+| M5 — Determinism checks | verification bit-identical across GCC/Clang, -O0..-O3, -march=native | planned |
+
+Libraries currently exercised: [`bwesterb/go-xmssmt`](https://github.com/bwesterb/go-xmssmt)
+(XMSS), [`cloudflare/circl`](https://github.com/cloudflare/circl) `sign/slhdsa`
+(SLH-DSA), [`trailofbits/lms-go`](https://github.com/trailofbits/lms-go) (LMS).
+
+## Running the fuzz harness
+
+Requires Go 1.26+.
+
+```sh
+# Conformance round-trips + forgery-resistance (fast, deterministic).
+go test ./conformance/
+
+# Deterministic: run every fuzz seed as a normal test (CI-friendly, no fuzzing).
+go test ./fuzz/
+
+# Fuzz one target (finds new crashers):
+go test ./fuzz/ -run=x -fuzz=FuzzXMSSVerify   -fuzztime=60s
+go test ./fuzz/ -run=x -fuzz=FuzzSLHDSAVerify -fuzztime=60s
+go test ./fuzz/ -run=x -fuzz=FuzzLMSParseSig  -fuzztime=60s
+```
+
+The contract under test: a verifier must treat the public key, signature and
+message as fully attacker-controlled bytes, returning a value or a typed error
+for **any** input and **never** panicking. An index-out-of-range or
+slice-bounds panic on a malformed signature is a denial of service — the exact
+class previously fixed upstream in `go-xmssmt` #9 and `lms-go` #18.
+
+## Provenance
+
+Built as the first milestone of an NLnet NGI/Restack-scoped effort to provide
+the testing and assurance layer that stateful-HBS deployments rely on. The
+author's related upstream work: `go-xmssmt` #9 (XMSS parse-DoS fix, merged),
+`lms-go` #18 (LMS parse-OOB fix), and a signature-verification fuzz harness in
+liboqs.
+
+## License
+
+Apache-2.0. See `LICENSE`.

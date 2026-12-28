@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: vet
+        run: go vet ./...
+      - name: test (conformance + fuzz seeds)
+        run: go test ./...
+      - name: fuzz smoke (short)
+        run: |
+          go test ./fuzz/ -run=x -fuzz=FuzzXMSSVerify   -fuzztime=20s
+          go test ./fuzz/ -run=x -fuzz=FuzzSLHDSAParsePub -fuzztime=20s
+          go test ./fuzz/ -run=x -fuzz=FuzzLMSParseSig   -fuzztime=20s
