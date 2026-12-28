@@ -34,8 +34,9 @@ that suite.
 | **M1 — LMS KAT** | **RFC 8554** LMS vector (valid + tampered) checked against the library | **working** (`conformance/lms_kat_test.go`, `conformance/vectors/`) |
 | **M2 / M4 — Forgery resistance** | single-bit signature mutation must never verify (malleability / verify-correctness) | **working** (`conformance/forgery_test.go`) |
 | **M5 — Determinism** | XMSS keygen+sign byte-identical for the same seeds & message, and verifies | **working** (`conformance/determinism_test.go`) |
+| **M2 — Cross-library differential** | **liboqs ↔ CIRCL** SLH-DSA (4 param sets): each library accepts the other's signatures, and key/signature sizes agree | **working** (`differential/`, needs `-tags liboqs`) |
 | M1+ — More official vectors | RFC 8391 (XMSS) known-answer tests (go-xmssmt ships none; needs external sourcing) | planned |
-| M2+ — Cross-library differential | key/sign/verify byte-agreement across liboqs, CIRCL and the references | planned (`differential/`) |
+| M2+ — More differential pairs | liboqs ↔ go-xmssmt (XMSS), liboqs ↔ lms-go (LMS) | planned |
 | M4+ — State-safety | one-time-key index-reuse & crash-recovery regressions | planned |
 | M5+ — Cross-compiler determinism | verification bit-identical across GCC/Clang, -O0..-O3, -march=native (needs C) | planned |
 
@@ -58,6 +59,18 @@ go test ./fuzz/
 go test ./fuzz/ -run=x -fuzz=FuzzXMSSVerify   -fuzztime=60s
 go test ./fuzz/ -run=x -fuzz=FuzzSLHDSAVerify -fuzztime=60s
 go test ./fuzz/ -run=x -fuzz=FuzzLMSParseSig  -fuzztime=60s
+```
+
+The cross-library differential (`differential/`) needs cgo and a locally built
+liboqs, so it is behind the `liboqs` build tag and excluded from the default
+build / CI:
+
+```sh
+# build liboqs once (lib only, self-contained):
+#   cmake -DOQS_BUILD_ONLY_LIB=ON -DOQS_USE_OPENSSL=OFF -DCMAKE_BUILD_TYPE=Release .. && make -j
+CGO_CFLAGS="-I<liboqs>/build/include" \
+CGO_LDFLAGS="<liboqs>/build/lib/liboqs.a" \
+go test -tags liboqs ./differential/
 ```
 
 The contract under test: a verifier must treat the public key, signature and
