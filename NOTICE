@@ -1,0 +1,8 @@
+HBS-Assurance
+Copyright 2026 parthod0x
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The file conformance/vectors/slhdsa_acvp_verify.json contains a subset of the
+NIST ACVP FIPS 205 SLH-DSA sigVer test vectors, which are U.S. Government
+work and in the public domain.
