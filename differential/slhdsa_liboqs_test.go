@@ -3,10 +3,11 @@
 package differential
 
 // Cross-library SLH-DSA (FIPS 205) differential: liboqs (C) vs cloudflare/circl
-// (Go). For each 128-bit parameter set, each library must ACCEPT a signature
-// produced by the other, and the two must agree on public-key and signature
-// sizes. A rejection is an interoperability break (divergent FIPS 205
-// interpretation or serialisation) — in a consensus setting, a chain fork.
+// (Go). For every pure FIPS 205 parameter set (all 12: SHA2/SHAKE × 128/192/256
+// × s/f), each library must ACCEPT a signature produced by the other, and the
+// two must agree on public-key and signature sizes. A rejection is an
+// interoperability break (divergent FIPS 205 interpretation or serialisation) —
+// in a consensus setting, a chain fork.
 
 import (
 	"crypto/rand"
@@ -26,6 +27,14 @@ var pairs = []pair{
 	{"SLH_DSA_PURE_SHA2_128F", "SLH-DSA-SHA2-128f", slhdsa.SHA2_128f},
 	{"SLH_DSA_PURE_SHAKE_128S", "SLH-DSA-SHAKE-128s", slhdsa.SHAKE_128s},
 	{"SLH_DSA_PURE_SHAKE_128F", "SLH-DSA-SHAKE-128f", slhdsa.SHAKE_128f},
+	{"SLH_DSA_PURE_SHA2_192S", "SLH-DSA-SHA2-192s", slhdsa.SHA2_192s},
+	{"SLH_DSA_PURE_SHA2_192F", "SLH-DSA-SHA2-192f", slhdsa.SHA2_192f},
+	{"SLH_DSA_PURE_SHAKE_192S", "SLH-DSA-SHAKE-192s", slhdsa.SHAKE_192s},
+	{"SLH_DSA_PURE_SHAKE_192F", "SLH-DSA-SHAKE-192f", slhdsa.SHAKE_192f},
+	{"SLH_DSA_PURE_SHA2_256S", "SLH-DSA-SHA2-256s", slhdsa.SHA2_256s},
+	{"SLH_DSA_PURE_SHA2_256F", "SLH-DSA-SHA2-256f", slhdsa.SHA2_256f},
+	{"SLH_DSA_PURE_SHAKE_256S", "SLH-DSA-SHAKE-256s", slhdsa.SHAKE_256s},
+	{"SLH_DSA_PURE_SHAKE_256F", "SLH-DSA-SHAKE-256f", slhdsa.SHAKE_256f},
 }
 
 func circlPublicKey(t *testing.T, id slhdsa.ID, pk []byte) *slhdsa.PublicKey {

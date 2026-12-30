@@ -54,7 +54,7 @@ milestone labels (M1–M6) map to the project roadmap in [`ROADMAP.md`](ROADMAP.
 | **M1 — LMS KAT** | **RFC 8554** LMS vector (valid + tampered) | ✅ `conformance/lms_kat_test.go` |
 | **M2 / M4 — Forgery resistance** | single-bit signature mutation must never verify | ✅ `conformance/forgery_test.go` |
 | **M5 — Determinism** | XMSS keygen+sign byte-identical for the same seeds, and verifies | ✅ `conformance/determinism_test.go` |
-| **M2 — Cross-library differential** | **liboqs ↔ CIRCL** SLH-DSA (4 param sets): each accepts the other's signatures; sizes agree | ✅ `differential/` (needs `-tags liboqs`) |
+| **M2 — Cross-library differential** | **liboqs ↔ CIRCL** SLH-DSA, **all 12 FIPS 205 param sets** (SHA2/SHAKE × 128/192/256 × s/f): each accepts the other's signatures; sizes agree | ✅ `differential/` (needs `-tags liboqs`) |
 | M1+ — RFC 8391 XMSS KAT | go-xmssmt ships none; needs external sourcing / a non-RFC container translation | planned |
 | M2+ — More differential pairs | liboqs ↔ go-xmssmt (XMSS), liboqs ↔ lms-go (LMS), stateful HBS in liboqs | planned |
 | M4+ — State-safety | one-time-key index-reuse & crash-recovery regressions | planned |

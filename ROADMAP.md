@@ -36,8 +36,9 @@ set, each self-checked and versioned.
 ### M2 — Differential harness
 Run keygen / sign / verify across libraries and flag any byte-level divergence.
 
-- ✅ **liboqs ↔ CIRCL** SLH-DSA, 4 parameter sets: each library verifies the
-  other's signatures, and key/signature sizes agree — `differential/`
+- ✅ **liboqs ↔ CIRCL** SLH-DSA, **all 12 pure FIPS 205 parameter sets**
+  (SHA2/SHAKE × 128/192/256 × s/f): each library verifies the other's
+  signatures, and key/signature sizes agree — `differential/`
   (✅\* build-tagged, `-tags liboqs`).
 - 🔜 liboqs ↔ go-xmssmt (XMSS), liboqs ↔ lms-go (LMS), and liboqs's own
   stateful HBS once enabled in the build.
